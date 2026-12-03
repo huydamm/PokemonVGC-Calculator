@@ -128,17 +128,18 @@ const BOARDS = [
   },
   {
     name: 'champions',
-    roomId: 'battle-gen9championsvgc2026regmc-2',
+    roomId: 'battle-gen9championsvgc2026regmd-2',
     yourMoves: 8,
     snapshot: {
-      gen: 9, tier: '[Gen 9 Champions] VGC 2026 Reg M-C', turn: 1,
+      gen: 9, tier: '[Gen 9 Champions] VGC 2026 Reg M-D', turn: 1,
       field: { gameType: 'Doubles', gravity: false, trickRoom: false, mySide: side(), theirSide: side() },
       mine: [
         mon({ species: 'Incineroar', known: true, hp: 202, maxHP: 202, hpPercent: 100 }),
         mon({ species: 'Garchomp', known: true, hp: 183, maxHP: 183, hpPercent: 100 }),
       ],
-      theirs: [mon({ species: 'Sneasler', hpPercent: 100 }), mon({ species: 'Kingambit', hpPercent: 58, boosts: { atk: 1 } })],
-      myTeam: ['Incineroar', 'Garchomp'], theirTeam: ['Sneasler', 'Kingambit'],
+      // Latios: a Reg M-D addition, so the smoke proves new species get numbers.
+      theirs: [mon({ species: 'Latios', hpPercent: 100 }), mon({ species: 'Kingambit', hpPercent: 58, boosts: { atk: 1 } })],
+      myTeam: ['Incineroar', 'Garchomp'], theirTeam: ['Latios', 'Kingambit'],
     },
     myPokemon: [
       { details: 'Incineroar, L50, M', stats: { atk: 136, def: 110, spa: 90, spd: 128, spe: 80 }, maxHP: 202, moves: ['fakeout', 'knockoff', 'flareblitz', 'partingshot'], item: 'sitrusberry', ability: 'intimidate' },
@@ -280,7 +281,7 @@ async function main() {
 
   // Reduced motion: a new battle (skeleton) and its fresh result must start no animations.
   await page.call('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-  const quiet = { ...BOARDS[1], roomId: 'battle-gen9championsvgc2026regmc-3', snapshot: { ...BOARDS[1].snapshot, turn: 2 } };
+  const quiet = { ...BOARDS[1], roomId: 'battle-gen9championsvgc2026regmd-3', snapshot: { ...BOARDS[1].snapshot, turn: 2 } };
   await post(quiet);
   await sleep(150);
   const during = await page.run(RUNNING);

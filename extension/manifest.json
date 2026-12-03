@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "VGC Live Calc",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Free live damage-calc overlay for Pokemon Showdown. Unofficial fan project.",
   "icons": { "16": "icons/icon-16.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
   "host_permissions": ["https://data.pkmn.cc/*", "https://championsbattledata.com/*"],

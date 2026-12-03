@@ -47,12 +47,16 @@ describe('liveFormatDef (extension tier strings)', () => {
       '[Gen 9 Champions] VGC 2026 Reg M-C',
       '[Gen 9 Champions] VGC 2026 Reg M-C (Bo3)',
       '[Gen 9 Champions] BSS Reg M-C',
+      '[Gen 9 Champions] VGC 2026 Reg M-D',
+      '[Gen 9 Champions] VGC 2026 Reg M-D (Bo3)',
+      '[Gen 9 Champions] BSS Reg M-D',
+      '[Gen 9 Champions] VGC 2026 Reg M-B', // preserved older reg, still played
     ]) {
       const def = liveFormatDef(tier, 'Doubles', 50);
       expect(def.id).toBe('gen9champions');
       expect(def.megasEnabled).toBe(true);
     }
-    expect(liveFormatDef('[Gen 9 Champions] BSS Reg M-C', 'Singles', 50).gameType).toBe('Singles');
+    expect(liveFormatDef('[Gen 9 Champions] BSS Reg M-D', 'Singles', 50).gameType).toBe('Singles');
   });
 
   it('other tiers probe their own id, then strip a reg suffix', () => {
