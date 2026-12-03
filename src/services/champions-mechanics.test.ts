@@ -117,6 +117,34 @@ describe('Champions ability stand-ins', () => {
     expect(field.weather).toBeUndefined();
   });
 
+  it('Toxic Boost is 2x for poisoned physical moves (engine: 1.5x)', () => {
+    const zang = (ability: string, status = 'tox') =>
+      createPokemon('Zangoose', { ability, status, evs: { atk: 252 } } as Parameters<typeof createPokemon>[1]);
+    const cc = () => createMove('Close Combat', CH);
+    // Reference: Showdown's 2x as a plain 240 bp Close Combat with no ability boost.
+    const ref = max(() => runCalc(zang('Immunity'), target(), createMove('Close Combat', CH, false, 240), doubles(), CH));
+    const champ = max(() => runCalc(zang('Toxic Boost'), target(), cc(), doubles(), CH));
+    expect(champ).toBe(ref);
+    // Facade stacks with the engine's own statused 2x: Showdown 70 -> 140 -> 280 effective.
+    const facadeRef = runCalc(zang('Immunity'), target(), createMove('Facade', CH, false, 140), doubles(), CH);
+    const facade = runCalc(zang('Toxic Boost'), target(), createMove('Facade', CH), doubles(), CH);
+    expect(facade.range).toEqual(facadeRef.range);
+    expect(facade.desc).toContain('(140 BP)');
+    expect(facade.desc).not.toMatch(/\.\d+ BP/);
+    expect(champ).toBeGreaterThan(max(() => runCalc(zang('Toxic Boost'), target(), cc(), doubles())));
+    // Not poisoned, or special: no change.
+    expect(max(() => runCalc(zang('Toxic Boost', ''), target(), cc(), doubles(), CH))).toBe(
+      max(() => runCalc(zang('Toxic Boost', ''), target(), cc(), doubles())),
+    );
+    const shadowBall = () => createMove('Shadow Ball', CH);
+    expect(max(() => runCalc(zang('Toxic Boost'), target(), shadowBall(), doubles(), CH))).toBe(
+      max(() => runCalc(zang('Toxic Boost'), target(), shadowBall(), doubles())),
+    );
+    const move = cc();
+    runCalc(zang('Toxic Boost'), target(), move, doubles(), CH);
+    expect(move.overrides).toBeUndefined();
+  });
+
   it('isModeledAbility knows which abilities Champions emulates', () => {
     expect(isModeledAbility('Aura Guard', CH)).toBe(true);
     expect(isModeledAbility('Aura Guard')).toBe(false);

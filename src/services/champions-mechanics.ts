@@ -49,6 +49,7 @@ export interface ChampionsSwap {
  * | Fire Mane | attacker | always (engine boosts only final Fire type, so Weather Ball in Sun counts) | Flash Fire, on |
  * | Dragonize | attacker | Normal move | move overrides: Dragon type at 4915/4096 bp |
  * | Mega Sol | attacker | move Sun affects, not primal weather | field weather Sun (2/3 bp if that erases a Sand/Snow defense boost) |
+ * | Toxic Boost | attacker | poisoned, physical move | Champions 2x vs engine 1.5x: 4/3 bp on top of the engine's boost |
  * | Eelevate | both | always (airborne: no Ground hits, no terrain boost) | Levitate |
  * | Aura Guard | defender | contact move | Heatproof for Fire, Fluffy otherwise |
  */
@@ -107,6 +108,17 @@ export function applyChampionsMechanics(attacker: Pokemon, defender: Pokemon, mo
       }
       case 'Eelevate':
         standIn(attacker, 'Levitate');
+        break;
+      case 'Toxic Boost':
+        if (move.category === 'Physical' && attacker.hasStatus('psn', 'tox')) {
+          // Unrounded: the engine rounds base power once itself, which matches Showdown's 2x.
+          // ponytail: misses moves whose power the engine computes itself (Low Kick, Flail,
+          // Reversal: still 1.5x); scale Atk for one calc instead if Zangoose ever runs them
+          const basePower = (move.bp * 4) / 3;
+          set(move, 'overrides', { ...move.overrides, basePower } as Move['overrides']);
+          // The desc prints the stand-in bp, plain or doubled (Facade): show the real one.
+          for (const x of [1, 2]) swaps.push([`(${basePower * x} BP`, `(${move.bp * x} BP`]);
+        }
         break;
     }
 
