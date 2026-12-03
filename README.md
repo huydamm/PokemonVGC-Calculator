@@ -208,8 +208,9 @@ Verified against live data:
 
 - The newer Champions Megas **are** present and calculable, e.g. Pyroar-Mega
   (Fire Mane), Glimmora, Baxcalibur, Floette, Dragalge, Eelektross, Scovillain.
-- **Tatsugiri-Mega** and **Annihilape-Mega** are not yet in the data, so the UI
-  doesn't offer them and resolution degrades to the base forme.
+- Reg M-D adds Mega Heatran, Mega Latias/Latios and one Mega per Tatsugiri forme
+  (Tatsugirinite). Megas whose base is off the Champions roster (Darkrai-Mega,
+  Zeraora-Mega) stay out of the data, and resolution degrades to the base forme.
 - The classic Megas absent from Champions' legal pool (Sceptile, Blaziken,
   Swampert, Mawile, Salamence, Metagross) still resolve in the data layer.
 
@@ -234,12 +235,13 @@ drives the real UI in headless Chrome and fails on any console error.
   `gen9championsvgc2026` stats, which lag a new regulation, then SV VGC usage,
   with a surfaced note. Gen 9 OU has full live data.
 - **Champions legality follows Showdown** (`data/mods/champions` at a pinned
-  commit, currently Reg M-C). Bump `SD_SHA` in `scripts/gen-legal.ts` and run
+  commit, currently Reg M-D). Bump `SD_SHA` in `scripts/gen-legal.ts` and run
   `npm run gen:legal` when a new regulation ships.
 - **Champions mechanics are partly emulated.** Champions move changes (base
   power, type, slicing/punch flags, removed secondaries) and the damage-changing
   Z-A abilities (Fire Mane, Dragonize, Mega Sol, Aura Guard, Eelevate) are
-  applied in Champions calcs. Approximations: Dragonize rounds at the base-power
+  applied in Champions calcs, as is Champions' 2x Toxic Boost (engine: 1.5x; moves
+  whose power the engine computes itself, like Low Kick, still get 1.5x). Approximations: Dragonize rounds at the base-power
   step; Aura Guard against Fire contact moves halves Attack rather than final
   damage; and when Mega Sol's Sun replaces Sand or Snow, the defender's lost 1.5x
   defense boost is cancelled at the base-power step. Each is off by about 1 point

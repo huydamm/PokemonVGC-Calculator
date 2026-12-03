@@ -27,9 +27,10 @@ Per-format legal **species** and **items** are precomputed by
 exact Showdown rules (dev-only dep, never bundled). `@pkmn/sim` has no champions
 mod, so the Champions roster and item pool are parsed from Showdown's own
 `data/mods/champions` (formats-data + items) at a pinned commit (`SD_SHA`, current
-Reg M-C). The same script writes `champions-dex-patch.json`: abilities/stats/types
+Reg M-D). That mod is always the newest reg; older ones survive in Showdown only as
+format banlists or a `championsregXX` mod, which we ignore. The same script writes `champions-dex-patch.json`: abilities/stats/types
 where Showdown's Champions species differ from `@pkmn/dex`, which lags new regs
-(Reg M-C Z Megas); `data.ts` applies it before building the `Generation`, and it
+(Z Megas, Mega Heatran, Mega Tatsugiri's Special Order); `data.ts` applies it before building the `Generation`, and it
 empties itself once `@pkmn/dex` catches up. `data.ts` re-admits the Champions
 roster because many of its mons are flagged `Past` in the SV dex. On a new
 regulation: bump `SD_SHA`, run `npm run gen:legal` (it refuses to write if a pool
@@ -51,7 +52,8 @@ re-enabled moves like Meteor Assault admitted into `gen`), and
 `champions-mechanics.ts` swaps Z-A abilities for engine stand-ins for one calc
 (Fire Mane -> Flash Fire, Aura Guard -> Fluffy/Heatproof, Eelevate -> Levitate,
 Dragonize -> Dragon type at 1.2x bp via `move.overrides` since `calculate()`
-clones inputs, Mega Sol -> Sun only for moves Sun affects), undone in a `finally`
+clones inputs, Mega Sol -> Sun only for moves Sun affects, Toxic Boost -> 4/3 bp on
+top of the engine's 1.5x for Champions' 2x), undone in a `finally`
 and renamed back in `desc`. Not modeled: Protect interactions, secondary
 chances. The stone is display-only: `setToPokemonOptions`
 strips it before the calc, because a held stone crashes the adaptable engine
