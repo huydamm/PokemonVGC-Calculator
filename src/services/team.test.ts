@@ -22,15 +22,19 @@ describe('searchSpecies format legality filter', () => {
 
   it('Champions has its own roster: no Legendaries, includes Past-dex mons', () => {
     const champ = searchSpecies('', 3000, 'gen9champions');
-    expect(has(champ, 'Koraidon')).toBe(false); // no legendaries in Champions
+    expect(has(champ, 'Koraidon')).toBe(false); // no restricted legendaries in Champions
     expect(has(champ, 'Beedrill')).toBe(true); // Past in SV, real in Champions
     expect(has(champ, 'Incineroar')).toBe(true);
   });
 
-  it('Champions roster tracks Reg M-C (Showdown champions mod)', () => {
+  it('Champions roster tracks the current reg (Showdown champions mod)', () => {
     const champ = searchSpecies('', 3000, 'gen9champions');
     // Meowstic-F has no formats-data entry: it inherits Meowstic's legality.
     for (const name of ['Baxcalibur', 'Golisopod', 'Salamence', 'Kingambit', 'Ninetales-Alola', 'Rotom-Wash', 'Basculegion-F', 'Meowstic-F']) {
+      expect(has(champ, name), name).toBe(true);
+    }
+    // Reg M-D additions
+    for (const name of ['Heatran', 'Latias', 'Latios', 'Zangoose', 'Regieleki', 'Tatsugiri', 'Tatsugiri-Droopy', 'Tatsugiri-Stretchy']) {
       expect(has(champ, name), name).toBe(true);
     }
     expect(has(champ, 'Mewtwo')).toBe(false);
@@ -44,6 +48,7 @@ describe('searchSpecies format legality filter', () => {
     expect(champ).toContain('Leftovers');
     expect(champ).toContain('Mawilite'); // canonical stone name
     for (const item of ['Absolite Z', 'Baxcalibrite', 'Rocky Helmet', 'Air Balloon']) expect(champ).toContain(item); // Reg M-C
+    for (const item of ['Heatranite', 'Latiosite', 'Tatsugirinite', 'Choice Specs', 'Assault Vest', 'Toxic Orb']) expect(champ).toContain(item); // Reg M-D
     expect(champ).not.toContain('Booster Energy'); // no Paradox mons in Champions
     expect(legalItems('gen9ou')).toBeNull(); // whole item dex
   });

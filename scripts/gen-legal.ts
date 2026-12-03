@@ -5,9 +5,11 @@
  * - gen9ou / gen9doublesou: exact Showdown rules via @pkmn/sim.
  * - gen9champions: Showdown's own `data/mods/champions` (formats-data + items),
  *   fetched at a pinned commit, because @pkmn/sim ships no champions mod. Bump
- *   SD_SHA when Showdown adds a new regulation.
+ *   SD_SHA when Showdown adds a new regulation. That mod is always the newest
+ *   regulation; older ones live on as format banlists or a `championsregXX` mod,
+ *   which we ignore.
  * - champions-dex-patch.json: abilities/stats/types where Showdown's Champions
- *   species differ from @pkmn/dex, which lags regulations (Reg M-C Z Megas).
+ *   species differ from @pkmn/dex, which lags regulations (Z Megas, Mega Heatran/Tatsugiri).
  *   Becomes `{}` on its own once @pkmn/dex catches up.
  * - champions-moves.json: damage-relevant Champions move changes (`patch`) and
  *   moves Champions re-enables (`admit`), applied by champions-mechanics.ts.
@@ -25,8 +27,8 @@ import { Dex as AppDex } from '@pkmn/dex';
 import { isMegaSpecies } from '../src/services/mega';
 import { loadSdExport, diffChampionsMoves, type DexMoveLike } from './sd-data';
 
-// smogon/pokemon-showdown master, 2026-09-12 (Champions Regulation M-C).
-const SD_SHA = 'aa17ca0fac8bc5605df673bd8774c2d0e91efa43';
+// smogon/pokemon-showdown master, 2026-12-03 (Champions v1.3.0, Regulation M-D).
+const SD_SHA = '4d52ec0f6f0f716ae2ad96bc83ac2d6ffaa5e23b';
 
 // app format id -> Showdown sim format id (for the sim-derived pools)
 const SIM_FORMAT: Record<string, { id: string; level: number }> = {

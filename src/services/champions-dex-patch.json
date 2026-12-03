@@ -14,6 +14,11 @@
    "0": "Aura Guard"
   }
  },
+ "heatranmega": {
+  "abilities": {
+   "0": "Water Compaction"
+  }
+ },
  "golisopodmega": {
   "abilities": {
    "0": "Tough Claws"
@@ -22,6 +27,21 @@
  "baxcaliburmega": {
   "abilities": {
    "0": "Thermal Exchange"
+  }
+ },
+ "tatsugiricurlymega": {
+  "abilities": {
+   "0": "Special Order"
+  }
+ },
+ "tatsugiridroopymega": {
+  "abilities": {
+   "0": "Special Order"
+  }
+ },
+ "tatsugiristretchymega": {
+  "abilities": {
+   "0": "Special Order"
   }
  }
 }

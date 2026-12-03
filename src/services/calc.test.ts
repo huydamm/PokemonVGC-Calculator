@@ -107,11 +107,11 @@ describe('mega forme resolution', () => {
   });
 
   it('a Mega genuinely absent from the data degrades to base forme without throwing', () => {
-    // Tatsugiri-Mega / Annihilape-Mega are not yet in @pkmn/dex. The UI hides
-    // them; resolution must degrade to the base forme rather than crash.
-    expect(gen.species.get('Tatsugiri-Mega')).toBeUndefined();
-    const base = gen.species.get('Tatsugiri-Mega') ?? gen.species.get('Tatsugiri');
-    expect(base?.name).toBe('Tatsugiri');
+    // Darkrai-Mega is a Z-A Mega whose base is off the Champions roster, so the data
+    // layer leaves it out; resolution must degrade to the base forme rather than crash.
+    expect(gen.species.get('Darkrai-Mega')).toBeUndefined();
+    const base = gen.species.get('Darkrai-Mega') ?? gen.species.get('Darkrai');
+    expect(base?.name).toBe('Darkrai');
     expect(() => createPokemon(base!.name)).not.toThrow();
   });
 });

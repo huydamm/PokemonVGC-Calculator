@@ -15,8 +15,8 @@ describe('mega forme resolution', () => {
     expect(formeOptions('Pyroar').some((o) => o.name === 'Pyroar-Mega')).toBe(true);
   });
 
-  it('a Mega genuinely absent from data is not offered (Tatsugiri); base still works', () => {
-    expect(formeOptions('Tatsugiri').map((o) => o.name)).toEqual(['Tatsugiri']);
+  it('a Mega off a non-Champions base is not offered (Darkrai); base still works', () => {
+    expect(formeOptions('Darkrai').map((o) => o.name)).toEqual(['Darkrai']);
   });
 
   it('switching to a Mega forces the Mega ability (overwrites base)', () => {
@@ -83,8 +83,8 @@ describe('mega forme resolution', () => {
   });
 });
 
-// Reg M-C: Z Megas are forme "Mega-Z" and the dex leaves isMega unset.
-describe('Z Mega formes (Reg M-C)', () => {
+// Z Megas are forme "Mega-Z" and the dex leaves isMega unset.
+describe('Z Mega formes', () => {
   it('offers both the Mega and the Z Mega', () => {
     const names = formeOptions('Absol').map((o) => o.name);
     expect(names).toContain('Absol-Mega');
@@ -102,9 +102,9 @@ describe('Z Mega formes (Reg M-C)', () => {
     expect(() => runCalc(atk, def, createMove('Flare Blitz'), makeField('Doubles'))).not.toThrow();
   });
 
-  it('megaStones includes the new M-C stones', () => {
+  it('megaStones includes the Reg M-C and M-D stones', () => {
     const stones = megaStones();
-    for (const s of ['Absolite Z', 'Garchompite Z', 'Lucarionite Z', 'Golisopite', 'Baxcalibrite']) {
+    for (const s of ['Absolite Z', 'Garchompite Z', 'Lucarionite Z', 'Golisopite', 'Baxcalibrite', 'Heatranite', 'Latiasite', 'Latiosite', 'Tatsugirinite']) {
       expect(stones).toContain(s);
     }
   });
@@ -122,6 +122,12 @@ describe('Champions formes and items', () => {
     expect(formeOptions('Raichu').map((o) => o.name)).toContain('Raichu-Mega-X');
     expect(formeOptions('Meowstic').map((o) => o.name)).toContain('Meowstic-M-Mega'); // forme "M-Mega"
     expect(formeOptions('Meowstic-F').map((o) => o.name)).toEqual(['Meowstic-F', 'Meowstic-F-Mega']);
+    // Reg M-D: one stone, one Mega per Tatsugiri forme (base Tatsugiri is Curly)
+    expect(formeOptions('Tatsugiri').map((o) => o.name)).toEqual(['Tatsugiri', 'Tatsugiri-Curly-Mega']);
+    expect(formeOptions('Tatsugiri-Droopy').map((o) => o.name)).toEqual(['Tatsugiri-Droopy', 'Tatsugiri-Droopy-Mega']);
+    const droopy = applyForme(makeSet({ species: 'Tatsugiri-Droopy', item: 'Choice Specs' }), 'Tatsugiri-Droopy-Mega');
+    expect(droopy.item).toBe('Tatsugirinite');
+    expect(applyForme(droopy, 'Tatsugiri-Droopy').item).toBe('');
   });
 
   it('every Champions-legal item is safe on a calc defender (stones, Leek)', () => {
@@ -141,8 +147,10 @@ describe('Champions formes and items', () => {
 });
 
 // champions-dex-patch.json: @pkmn/dex still carries Z-A abilities for these.
-describe('Champions dex patch (Reg M-C abilities)', () => {
+describe('Champions dex patch (new Mega abilities)', () => {
   it('new Megas carry their Champions abilities', () => {
+    expect(abilitiesFor('Heatran-Mega')).toEqual(['Water Compaction']);
+    expect(applyForme(makeSet({ species: 'Tatsugiri' }), 'Tatsugiri-Curly-Mega').ability).toBe('Special Order');
     expect(abilitiesFor('Absol-Mega-Z')).toEqual(['Sharpness']);
     expect(abilitiesFor('Golisopod-Mega')).toEqual(['Tough Claws']);
     expect(abilitiesFor('Baxcalibur-Mega')).toEqual(['Thermal Exchange']);
@@ -166,5 +174,21 @@ describe('Champions dex patch (Reg M-C abilities)', () => {
     expect(lucario.ability).toBe('Aura Guard');
     const def = createPokemon(lucario.species, setToPokemonOptions(lucario));
     expect(() => runCalc(atk, def, createMove('Close Combat'), makeField('Doubles'))).not.toThrow();
+  });
+
+  it('Reg M-D Megas calc both ways, Special Order included (not modeled, must not crash)', () => {
+    const field = makeField('Doubles');
+    for (const [base, mega, move] of [
+      ['Heatran', 'Heatran-Mega', 'Flamethrower'],
+      ['Latios', 'Latios-Mega', 'Draco Meteor'],
+      ['Tatsugiri', 'Tatsugiri-Curly-Mega', 'Draco Meteor'],
+    ]) {
+      const set = applyForme(makeSet({ species: base }), mega);
+      const mon = createPokemon(set.species, setToPokemonOptions(set));
+      const inc = createPokemon('Incineroar', { ability: 'Intimidate' });
+      expect(runCalc(mon, inc, createMove(move, 'gen9champions'), field, 'gen9champions').range[1], mega).toBeGreaterThan(0);
+      expect(() => runCalc(inc, mon, createMove('Knock Off', 'gen9champions'), field, 'gen9champions'), mega).not.toThrow();
+    }
+    expect(isModeledAbility('Special Order', 'gen9champions')).toBe(false);
   });
 });
