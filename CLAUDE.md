@@ -34,7 +34,8 @@ where Showdown's Champions species differ from `@pkmn/dex`, which lags new regs
 empties itself once `@pkmn/dex` catches up. `data.ts` re-admits the Champions
 roster because many of its mons are flagged `Past` in the SV dex. On a new
 regulation: bump `SD_SHA`, run `npm run gen:legal` (it refuses to write if a pool
-shrinks by more than 20%).
+shrinks by more than 20%). `reg-watch.yml` checks Showdown daily and opens an issue
+when the Champions mod or a `Reg` ladder moves past `SD_SHA`.
 
 **Megas:** the forme toggle mega-evolves by species (`applyForme`), which also
 forces the Mega's one ability and its required stone item, and drops the stale

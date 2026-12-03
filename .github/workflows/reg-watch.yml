@@ -1,0 +1,80 @@
+# Opens an issue when Showdown's Champions data or regulation ladders move past our pin (SD_SHA in
+# scripts/gen-legal.ts), so a new regulation is picked up on day one. An issue, not a PR: a refresh still
+# needs a human look (mechanic changes like Toxic Boost hide in ability diffs).
+# GitHub disables scheduled workflows after 60 days without repo activity: re-enable it from the warning email.
+name: Regulation watch
+
+on:
+  schedule:
+    - cron: '17 13 * * *' # daily, 13:17 UTC
+  workflow_dispatch:
+    inputs:
+      sd_sha:
+        description: 'Pretend the pin is this Showdown commit (testing)'
+        required: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency: reg-watch
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SD: smogon/pokemon-showdown
+      PIN_INPUT: ${{ inputs.sd_sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Compare Showdown against the pin
+        run: |
+          set -euo pipefail
+          PIN="${PIN_INPUT:-$(grep -oP "SD_SHA = '\K[0-9a-f]{40}" scripts/gen-legal.ts)}"
+          [[ $PIN =~ ^[0-9a-f]{7,40}$ ]] || { echo "bad sha: $PIN"; exit 1; }
+          # Full sha + date in one call, so a short test sha still filters the pin commit out.
+          X=$(gh api "repos/$SD/commits/$PIN" --jq '"\(.sha) \(.commit.committer.date)"')
+          PIN=${X% *}; SINCE=${X#* }
+
+          # 1) Commits touching the Champions mod after the pin. "@" is defused so subjects can't ping anyone.
+          gh api "repos/$SD/commits?path=data/mods/champions&since=$SINCE&per_page=100" \
+            --jq ".[] | select(.sha != \"$PIN\") | \"- [\(.sha[0:7])](\(.html_url)) \(.commit.message | split(\"\n\")[0] | gsub(\"@\"; \"@​\"))\"" > mod.txt
+
+          # 2) New Champions regulation ladders (retired ones and other format churn need no calc change).
+          #    Fetched to files: a failed fetch inside <(...) would not stop the job.
+          regs() { curl -fsSL "https://raw.githubusercontent.com/$SD/$1/config/formats.ts" \
+            | grep -oP 'name: "\K\[Gen 9 Champions\][^"]*Reg [^"]*' | sort -u; }
+          regs "$PIN" > old.txt
+          regs master > new.txt
+          comm -13 old.txt new.txt | sed 's/^/- added: /' > regs.txt
+
+          if [ ! -s mod.txt ] && [ ! -s regs.txt ]; then echo "Up to date with $PIN"; exit 0; fi
+
+          PREFIX="Showdown Champions data changed"
+          TITLE="$PREFIX ($(cat mod.txt regs.txt | sha256sum | cut -c1-7))"
+          ISSUES=$(gh issue list --repo "$GITHUB_REPOSITORY" --state all --limit 100 --json number,title,state \
+            --jq ".[] | select(.title | startswith(\"$PREFIX\")) | \"\(.state) \(.number) \(.title)\"")
+          # Closed with this exact content: someone already looked and passed. Open with it: nothing new.
+          if grep -qF " $TITLE" <<<"$ISSUES"; then echo "Already reported: $TITLE"; exit 0; fi
+          OPEN=$(grep '^OPEN ' <<<"$ISSUES" | head -1 | cut -d' ' -f2 || true)
+
+          {
+            echo "Showdown moved past our pin \`${PIN:0:7}\` ([compare](https://github.com/$SD/compare/$PIN...master))."
+            echo
+            if [ -s regs.txt ]; then echo "**New regulation ladders**"; cat regs.txt; echo; fi
+            if [ -s mod.txt ]; then echo "**\`data/mods/champions\` commits**"; cat mod.txt; echo; fi
+            echo "Refresh: bump \`SD_SHA\` in \`scripts/gen-legal.ts\`, run \`npm run gen:legal\`, diff the Champions"
+            echo "abilities/moves for damage changes, then release the extension. See CLAUDE.md, Formats and legality."
+          } > body.md
+
+          # One open issue at a time. Edits send no email, so a change also gets a comment.
+          if [ -n "$OPEN" ]; then
+            gh issue edit "$OPEN" --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file body.md
+            gh issue comment "$OPEN" --repo "$GITHUB_REPOSITORY" --body "Showdown changed again; the description above is updated."
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file body.md
+          fi
